@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lyrixs</title>
+  <link rel="stylesheet" href="control.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Titlebar / Top Control Bar -->
+    <header class="topbar">
+      <div class="brand drag-region">
+        <div class="brand-logo" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="brand-name">lyrixs</span>
+        <span class="brand-pill">Windows · Spotify</span>
+      </div>
+
+      <nav class="toolbar no-drag">
+        <button class="tool-btn" data-popover="size" title="Text Size">
+          <span class="tool-icon">Aa</span>
+          <span id="label-size">100%</span>
+        </button>
+        <button class="tool-btn" data-popover="font" title="Font Family">
+          <span class="tool-icon">F</span>
+          <span>Font</span>
+        </button>
+        <button class="tool-btn" data-popover="background" title="Background & Layout">
+          <span class="tool-dot-grad"></span>
+          <span>Backdrop</span>
+        </button>
+        <button class="tool-btn" data-popover="edgelight" title="Ambient Edge Lighting & Clock">
+          <span class="tool-ring-icon"></span>
+          <span>Edge Light</span>
+        </button>
+        <button class="tool-btn" data-popover="extras" title="Pet, Audio Pulse, Translation & Players">
+          <span class="tool-icon">✦</span>
+          <span>Extras</span>
+        </button>
+        <button class="tool-btn" data-popover="screen" title="Overlay & Screen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>Screen</span>
+        </button>
+        <button class="tool-btn" data-popover="aesthetics" title="Colors & Album Matching">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.5 3.3c.6.7.2 2.7-1.5 2.7z"/></svg>
+          <span>Aesthetics</span>
+        </button>
+        <button class="tool-btn" data-popover="spotify" title="Spotify Status & Sync">
+          <span id="spotify-dot" class="status-dot offline"></span>
+          <span>Spotify</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right no-drag">
+        <button id="btn-export-card" class="pill-btn" title="Export 1080×1920 Shareable Lyric Card (Ctrl+Alt+K)">Card</button>
+        <button id="btn-open-lyrics" class="pill-btn" title="Click-to-seek Lyrics Drawer">Lines</button>
+        <button id="btn-open-journal" class="pill-btn" title="Auto-Mood Listening Journal (Ctrl+Alt+M to save)">Journal</button>
+        <button id="btn-open-colisten" class="pill-btn" title="Co-Listening Constellation Room">Stars</button>
+        <button id="btn-cinema" class="pill-btn" title="Fullscreen late-night stage (Ctrl+Alt+C)">Cinema</button>
+        <button id="btn-demo" class="pill-btn" title="Preview styles with a built-in demo song">Demo</button>
+        <button id="btn-toggle-overlay" class="pill-btn active" title="Show or hide lyrics on your desktop">
+          <span class="dot"></span>
+          <span id="label-overlay">Live</span>
+        </button>
+        <div class="win-controls">
+          <button id="win-min" class="win-btn" title="Minimize">─</button>
+          <button id="win-max" class="win-btn" title="Maximize">□</button>
+          <button id="win-close" class="win-btn close" title="Hide to Tray">×</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Popover Container -->
+    <div id="popover-layer" class="popover-layer hidden">
+      <!-- Size -->
+      <div class="popover-card hidden" data-panel="size">
+        <div class="popover-head">
+          <h4>Text Size</h4>
+          <button id="btn-reset-size" class="link-btn">Reset</button>
+        </div>
+        <div class="slider-row">
+          <span class="small-a">A</span>
+          <input id="input-size" type="range" min="60" max="175" step="1" value="100" />
+          <span class="big-a">A</span>
+        </div>
+        <div class="popover-meta" id="size-readout">100%</div>
+      </div>
+
+      <!-- Font -->
+      <div class="popover-card hidden" data-panel="font">
+        <div class="popover-head"><h4>Typeface</h4></div>
+        <div id="font-list" class="option-list"></div>
+      </div>
+
+      <!-- Background -->
+      <div class="popover-card xwide hidden" data-panel="background">
+        <div class="popover-head"><h4>Album Art &amp; Atmosphere</h4></div>
+        <div class="sub-label">Background Mode</div>
+        <div id="bg-grid" class="bg-grid"></div>
+        <div class="divider"></div>
+        <div class="popover-head compact">
+          <span class="sub-label">Backdrop Intensity</span>
+          <span id="bg-opacity-readout" class="muted">78%</span>
+        </div>
+        <input id="input-bg-opacity" type="range" min="0" max="100" step="1" value="78" class="full-range" />
+        <div class="popover-head compact" style="margin-top:10px;">
+          <span class="sub-label">Readability Dim</span>
+          <span id="bg-dim-readout" class="muted">38%</span>
+        </div>
+        <input id="input-bg-dim" type="range" min="0" max="85" step="1" value="38" class="full-range" />
+        <label class="toggle-row compact-toggle">
+          <div>
+            <strong>Film grain texture</strong>
+            <small>Prevents gradient banding for a velvety look</small>
+          </div>
+          <input type="checkbox" id="chk-film-grain" class="switch" />
+        </label>
+        <div class="divider"></div>
+        <div class="sub-label">Overlay Shape</div>
+        <div class="segmented quad">
+          <button data-layout="fullscreen" class="seg-btn">Fullscreen</button>
+          <button data-layout="floating-band" class="seg-btn">Floating</button>
+          <button data-layout="subtitle-bar" class="seg-btn" title="Compact single-line taskbar pill">Subtitle Bar</button>
+          <button data-layout="spotify-window" class="seg-btn" title="Hug the live Spotify window with edge glow">Spotify Frame</button>
+        </div>
+        <small class="hint-text">Subtitle Bar hovers above your taskbar. Spotify Frame hugs Spotify directly.</small>
+      </div>
+
+      <!-- Edge Light (Lumn-style perimeter ambient lighting) -->
+      <div class="popover-card wide hidden" data-panel="edgelight">
+        <div class="popover-head"><h4>Ambient Edge Lighting</h4></div>
+        <label class="toggle-row">
+          <div>
+            <strong>Screen-edge glow</strong>
+            <small>Continuous breathing neon border around your display</small>
+          </div>
+          <input type="checkbox" id="chk-edge-enabled" class="switch" />
+        </label>
+        <div class="divider"></div>
+        <div class="sub-label">Lighting Color Mode</div>
+        <div class="segmented tri">
+          <button data-edge-mode="album" class="seg-btn edge-mode-btn">Album Cover</button>
+          <button data-edge-mode="rainbow" class="seg-btn edge-mode-btn">Spectrum</button>
+          <button data-edge-mode="custom" class="seg-btn edge-mode-btn">Custom</button>
+        </div>
+        <label class="color-row" id="edge-custom-color-row" style="margin-top:10px;">
+          <span>Custom neon tint</span>
+          <input type="color" id="col-edge-custom" value="#d946ef" />
+        </label>
+        <div class="divider"></div>
+        <div class="popover-head compact">
+          <span class="sub-label">Glow Thickness</span>
+          <span id="edge-thick-readout" class="muted">5 px</span>
+        </div>
+        <input id="input-edge-thick" type="range" min="2" max="16" step="1" value="5" class="full-range" />
+        <div class="popover-head compact" style="margin-top:10px;">
+          <span class="sub-label">Glow Brightness</span>
+          <span id="edge-int-readout" class="muted">82%</span>
+        </div>
+        <input id="input-edge-int" type="range" min="15" max="100" step="1" value="82" class="full-range" />
+        <div class="popover-head compact" style="margin-top:10px;">
+          <span class="sub-label">Flow Speed</span>
+          <span id="edge-speed-readout" class="muted">45%</span>
+        </div>
+        <input id="input-edge-speed" type="range" min="0" max="100" step="1" value="45" class="full-range" />
+        <div class="divider"></div>
+        <label class="toggle-row">
+          <div>
+            <strong>Late-night clock</strong>
+            <small>Minimal date &amp; translucent time at top of fullscreen overlay</small>
+          </div>
+          <input type="checkbox" id="chk-show-clock" class="switch" />
+        </label>
+      </div>
+
+      <!-- Extras: Audio Pulse, Translation/Romaji, Pet Companion, Players -->
+      <div class="popover-card xwide hidden" data-panel="extras">
+        <div class="popover-head"><h4>Studio Extras &amp; Companion</h4></div>
+        <div class="sub-label">Music Source</div>
+        <div class="segmented">
+          <button data-player-source="auto" class="seg-btn player-src-btn">All Players (Auto)</button>
+          <button data-player-source="spotify" class="seg-btn player-src-btn">Spotify Only</button>
+        </div>
+        <small class="hint-text">Auto supports Spotify, Apple Music, YouTube Music, Tidal, Chrome, Edge &amp; VLC.</small>
+        <div class="divider"></div>
+        <label class="toggle-row">
+          <div>
+            <strong>Audio-reactive bass pulse</strong>
+            <small>Edge light, shader &amp; pet bounce on real system audio</small>
+          </div>
+          <input type="checkbox" id="chk-audio-reactive" class="switch" />
+        </label>
+        <div class="divider"></div>
+        <div class="sub-label">Translation &amp; Romaji</div>
+        <label class="toggle-row">
+          <div>
+            <strong>Show Romaji / Phonetics</strong>
+            <small>Instant reading guide for Korean &amp; Japanese lyrics</small>
+          </div>
+          <input type="checkbox" id="chk-show-romaji" class="switch" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Show live translation</strong>
+            <small>Translated lyric subtitle underneath the main line</small>
+          </div>
+          <input type="checkbox" id="chk-show-translation" class="switch" />
+        </label>
+        <label class="color-row" style="margin-top:6px;">
+          <span>Translate to</span>
+          <select id="sel-target-lang" class="styled-select">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="pt">Portuguese</option>
+          </select>
+        </label>
+        <div class="divider"></div>
+        <div class="sub-label">Desktop Pet Companion</div>
+        <label class="toggle-row">
+          <div>
+            <strong>Show dancing music pet</strong>
+            <small>Bounces to bass, wears headphones &amp; sleeps when paused</small>
+          </div>
+          <input type="checkbox" id="chk-pet-enabled" class="switch" />
+        </label>
+        <div class="segmented quad" style="margin-top:6px;">
+          <button data-pet="cat" class="seg-btn pet-btn">Cat</button>
+          <button data-pet="ghost" class="seg-btn pet-btn">Ghost</button>
+          <button data-pet="bot" class="seg-btn pet-btn">Bot</button>
+          <button data-pet="orb" class="seg-btn pet-btn">Orb</button>
+        </div>
+        <div class="divider"></div>
+        <label class="toggle-row">
+          <div>
+            <strong>Show co-listening stars on overlay</strong>
+            <small>Displays connected friend pills on screen</small>
+          </div>
+          <input type="checkbox" id="chk-colisten-stars" class="switch" />
+        </label>
+      </div>
+
+      <!-- Screen -->
+      <div class="popover-card wide hidden" data-panel="screen">
+        <div class="popover-head"><h4>Desktop Overlay</h4></div>
+        <label class="toggle-row">
+          <div>
+            <strong>Show lyrics on desktop</strong>
+            <small>Float synchronized lyrics above your wallpaper</small>
+          </div>
+          <input type="checkbox" id="chk-show-lyrics" class="switch" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Click-through mode</strong>
+            <small>Clicks pass right through lyrics to apps below</small>
+          </div>
+          <input type="checkbox" id="chk-click-through" class="switch" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Hide when paused</strong>
+            <small>Fade out automatically when Spotify stops</small>
+          </div>
+          <input type="checkbox" id="chk-hide-paused" class="switch" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Keep screen awake</strong>
+            <small>Prevent display sleep while music is playing</small>
+          </div>
+          <input type="checkbox" id="chk-keep-awake" class="switch" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Show mini track badge</strong>
+            <small>Subtle album art &amp; song title in bottom corner</small>
+          </div>
+          <input type="checkbox" id="chk-track-badge" class="switch" />
+        </label>
+        <div class="divider"></div>
+        <div class="sub-label">Show on Display</div>
+        <div id="display-list" class="option-list"></div>
+      </div>
+
+      <!-- Aesthetics -->
+      <div class="popover-card wide hidden" data-panel="aesthetics">
+        <div class="popover-head">
+          <h4>Aesthetics</h4>
+          <button id="btn-reset-colors" class="link-btn">Reset colors</button>
+        </div>
+        <label class="toggle-row">
+          <div>
+            <strong>Match the album cover</strong>
+            <small>Colors adapt to whatever song is playing</small>
+          </div>
+          <input type="checkbox" id="chk-match-cover" class="switch" />
+        </label>
+        <div class="divider"></div>
+        <div class="color-rows">
+          <label class="color-row">
+            <span>Lyric text</span>
+            <input type="color" id="col-text" />
+          </label>
+          <label class="color-row">
+            <span>Highlight</span>
+            <input type="color" id="col-highlight" />
+          </label>
+          <label class="color-row">
+            <span>Secondary text</span>
+            <input type="color" id="col-secondary" />
+          </label>
+        </div>
+        <small class="hint-text">Native Messages keeps its own clean chat bubble colors.</small>
+      </div>
+
+      <!-- Spotify Diagnostics & Sync -->
+      <div class="popover-card wide hidden" data-panel="spotify">
+        <div class="popover-head">
+          <h4>Spotify Diagnostics</h4>
+          <button id="btn-refresh-lyrics" class="link-btn">Refresh lyrics</button>
+        </div>
+        <ul class="diag-list">
+          <li><span id="diag-running" class="diag-dot"></span><span>Spotify app is running on Windows</span></li>
+          <li><span id="diag-session" class="diag-dot"></span><span>Windows media session connected</span></li>
+          <li><span id="diag-track" class="diag-dot"></span><span id="diag-track-text">Waiting for a track…</span></li>
+          <li><span id="diag-lyrics" class="diag-dot"></span><span id="diag-lyrics-text">Lyrics idle</span></li>
+        </ul>
+        <div class="divider"></div>
+        <div class="popover-head compact">
+          <span class="sub-label">Timing Nudge</span>
+          <span id="sync-readout" class="muted">0.0 s</span>
+        </div>
+        <div class="nudge-row">
+          <button id="btn-nudge-back" class="nudge-btn">−0.5s</button>
+          <button id="btn-nudge-minus" class="nudge-btn">−0.1s</button>
+          <button id="btn-nudge-reset" class="nudge-btn ghost">0.0</button>
+          <button id="btn-nudge-plus" class="nudge-btn">+0.1s</button>
+          <button id="btn-nudge-fwd" class="nudge-btn">+0.5s</button>
+        </div>
+        <label class="toggle-row compact-toggle">
+          <div>
+            <strong>Keep custom offset</strong>
+            <small>Don’t reset timing on the next track</small>
+          </div>
+          <input type="checkbox" id="chk-custom-sync" class="switch" />
+        </label>
+        <button id="btn-open-search" class="primary-outline-btn">Search / switch lyrics manually</button>
+        <button id="btn-launch-spotify" class="primary-outline-btn subtle-btn">Launch Spotify Desktop</button>
+        <div class="divider"></div>
+        <div class="sub-label">Global Hotkeys</div>
+        <div class="hotkey-grid">
+          <span>Cinema Mode</span><kbd>Ctrl+Alt+C</kbd>
+          <span>Play / Pause</span><kbd>Ctrl+Alt+Space</kbd>
+          <span>Prev / Next</span><kbd>Ctrl+Alt+← / →</kbd>
+          <span>Edge Light</span><kbd>Ctrl+Alt+E</kbd>
+          <span>Show Lyrics</span><kbd>Ctrl+Alt+L</kbd>
+          <span>Next Backdrop</span><kbd>Ctrl+Alt+B</kbd>
+          <span>Next Style</span><kbd>Ctrl+Alt+S</kbd>
+          <span>Save Moment</span><kbd>Ctrl+Alt+M</kbd>
+          <span>Export Card</span><kbd>Ctrl+Alt+K</kbd>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- Hero Live Preview Stage -->
+      <section class="hero-stage-wrap">
+        <div id="hero-stage" class="hero-stage">
+          <canvas id="hero-canvas"></canvas>
+
+          <button id="hero-prev" class="stage-nav prev" title="Previous style">‹</button>
+          <button id="hero-next" class="stage-nav next" title="Next style">›</button>
+          <div id="hero-sub-line" class="hero-sub-line hidden">
+            <div id="hero-sub-romaji"></div>
+            <div id="hero-sub-trans"></div>
+          </div>
+          <canvas id="hero-pet-canvas" width="96" height="96" class="hero-pet hidden"></canvas>
+
+          <div class="stage-hud-top">
+            <div id="hero-style-badge" class="hud-chip">
+              <span class="hud-accent"></span>
+              <span id="hero-style-name">Silk</span>
+              <span class="hud-sep">·</span>
+              <span id="hero-bg-name" class="muted">Ambient Glow</span>
+            </div>
+            <div id="hero-sync-chip" class="hud-chip subtle">Live Preview</div>
+          </div>
+
+          <div class="stage-hud-bottom">
+            <div class="now-playing">
+              <img id="hero-cover" class="np-cover" alt="" />
+              <div class="np-info">
+                <div class="np-title-row">
+                  <div id="hero-title" class="np-title">Midnight Signal</div>
+                  <div id="hero-eq" class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+                </div>
+                <div id="hero-artist" class="np-artist">Connect Spotify or toggle Demo</div>
+              </div>
+            </div>
+            <div class="transport-controls">
+              <button id="btn-prev-track" class="transport-btn" title="Previous track (Ctrl+Alt+←)">⏮</button>
+              <button id="btn-play-pause" class="transport-btn primary" title="Play / Pause (Ctrl+Alt+Space)">▶</button>
+              <button id="btn-next-track" class="transport-btn" title="Next track (Ctrl+Alt+→)">⏭</button>
+            </div>
+            <div class="np-progress-wrap">
+              <span id="hero-time-cur" class="time-label">0:00</span>
+              <div id="hero-seek-bar" class="np-progress-bar clickable" title="Click to seek in Spotify">
+                <div id="hero-time-fill" class="np-progress-fill"></div>
+              </div>
+              <span id="hero-time-dur" class="time-label">0:36</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Style Browser -->
+      <section class="styles-section">
+        <div class="section-head">
+          <div>
+            <h2>All styles</h2>
+            <p class="section-sub">Hover to inspect · Click to apply live on your desktop · Star to pin to tray</p>
+          </div>
+          <div id="category-tabs" class="category-tabs">
+            <button data-cat="all" class="cat-tab active">All (20)</button>
+            <button data-cat="pinned" class="cat-tab">Pinned</button>
+            <button data-cat="Flashy FX" class="cat-tab">Flashy</button>
+            <button data-cat="Kinetic type" class="cat-tab">Kinetic</button>
+            <button data-cat="Motion scenes" class="cat-tab">Motion</button>
+            <button data-cat="Magnetic" class="cat-tab">Magnetic</button>
+            <button data-cat="Native design" class="cat-tab">Native</button>
+          </div>
+        </div>
+
+        <div id="styles-grid" class="styles-grid"></div>
+      </section>
+    </main>
+
+    <!-- Click-to-Seek Lyrics Drawer -->
+    <div id="lyrics-drawer" class="drawer-backdrop hidden">
+      <div class="drawer-card">
+        <div class="popover-head">
+          <h4>Click-to-Seek Lyrics</h4>
+          <button id="btn-close-lyrics" class="win-btn close">×</button>
+        </div>
+        <div id="lyrics-lines-list" class="lyrics-lines-list"></div>
+      </div>
+    </div>
+
+    <!-- Auto-Mood Listening Journal Modal -->
+    <div id="journal-modal" class="modal-backdrop hidden">
+      <div class="modal-card large">
+        <div class="popover-head">
+          <h4>Auto-Mood Listening Journal</h4>
+          <button id="btn-close-journal" class="win-btn close">×</button>
+        </div>
+        <div class="search-bar">
+          <input id="journal-note-input" type="text" placeholder="Optional note about this moment…" />
+          <button id="btn-save-moment" class="solid-btn">Save Moment</button>
+        </div>
+        <div id="journal-grid" class="journal-grid"></div>
+      </div>
+    </div>
+
+    <!-- Co-Listening Constellation Modal -->
+    <div id="colisten-modal" class="modal-backdrop hidden">
+      <div class="modal-card large">
+        <div class="popover-head">
+          <h4>Co-Listening Constellation</h4>
+          <button id="btn-close-colisten" class="win-btn close">×</button>
+        </div>
+        <canvas id="colisten-canvas" width="600" height="240" class="colisten-canvas"></canvas>
+        <div class="colisten-info-row">
+          <div>
+            <strong id="colisten-room-label">Room ----</strong>
+            <small id="colisten-url-label" class="muted">Starting local server…</small>
+          </div>
+          <div class="colisten-actions">
+            <button id="btn-colisten-copy" class="nudge-btn">Copy Link</button>
+            <button id="btn-colisten-open" class="nudge-btn">Open Web View</button>
+            <button id="btn-colisten-sim" class="nudge-btn">+ Test Star</button>
+            <button id="btn-colisten-clear" class="nudge-btn ghost">Clear</button>
+          </div>
+        </div>
+        <div id="colisten-peers-list" class="colisten-peers-list"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Manual Lyrics Search Modal -->
+    <div id="search-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="popover-head">
+          <h4>Search Lyrics</h4>
+          <button id="btn-close-search" class="win-btn close">×</button>
+        </div>
+        <div class="search-bar">
+          <input id="search-input" type="text" placeholder="Song title or artist…" />
+          <button id="btn-run-search" class="solid-btn">Search</button>
+        </div>
+        <div id="search-results" class="search-results">
+          <div class="empty-search">Search LRCLIB to manually choose synced lyrics for the current track.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="palette.js"></script>
+  <script src="backgrounds.js"></script>
+  <script src="edge-light.js"></script>
+  <script src="pet-companion.js"></script>
+  <script src="audio-reactive.js"></script>
+  <script src="card-exporter.js"></script>
+  <script src="styles-engine.js"></script>
+  <script src="control.js"></script>
+</body>
+</html>
