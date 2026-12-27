@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lyrixs Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    }
+    #overlay-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      transition: opacity 0.4s ease, border-radius 0.35s ease;
+    }
+    #overlay-root.floating-band,
+    #overlay-root.subtitle-bar,
+    #overlay-root.spotify-window {
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #overlay-root.floating-band { border-radius: 28px; }
+    #overlay-root.subtitle-bar {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      background: rgba(8, 8, 14, 0.56);
+    }
+    #overlay-root.floating-band.bg-transparent,
+    #overlay-root.subtitle-bar.bg-transparent,
+    #overlay-root.spotify-window.bg-transparent {
+      border-color: transparent;
+      background: transparent;
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      height: 3px;
+      border-radius: 99px;
+      background: #ffffff;
+    }
+    .eq-bars.playing span:nth-child(1) { animation: eqMini 0.7s ease-in-out infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eqMini 0.55s ease-in-out 0.16s infinite alternate; }
+    .eq-bars.playing span:nth-child(3) { animation: eqMini 0.8s ease-in-out 0.28s infinite alternate; }
+    @keyframes eqMini {
+      0% { height: 3px; opacity: 0.55; }
+      100% { height: 11px; opacity: 1; }
+    }
+    #overlay-root.hidden-paused {
+      opacity: 0;
+    }
+    #lyric-canvas {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #track-badge {
+      position: fixed;
+      left: 28px;
+      bottom: 24px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px 8px 8px;
+      border-radius: 999px;
+      background: rgba(10, 10, 16, 0.56);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      max-width: 360px;
+    }
+    #track-badge.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+    /* Translation / Romaji subtitle line */
+    #sub-line {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      z-index: 4;
+      text-align: center;
+      pointer-events: none;
+      max-width: 78vw;
+      transition: opacity 0.35s ease;
+    }
+    #sub-line.hidden { opacity: 0; }
+    #sub-romaji {
+      font-size: clamp(13px, 1.5vw, 20px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+    #sub-translation {
+      font-size: clamp(12px, 1.35vw, 18px);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.62);
+      margin-top: 2px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+    #overlay-root.subtitle-bar #sub-line { bottom: 6px; }
+    #overlay-root.subtitle-bar #sub-romaji { font-size: 11px; }
+    #overlay-root.subtitle-bar #sub-translation { font-size: 11px; }
+    /* Desktop Pet Companion */
+    #pet-canvas {
+      position: fixed;
+      right: 26px;
+      bottom: 18px;
+      z-index: 5;
+      width: 110px;
+      height: 110px;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #pet-canvas.hidden { opacity: 0; }
+    /* Co-listening star badges */
+    #colisten-stars {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+    }
+    #colisten-stars.hidden { display: none; }
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(12, 12, 20, 0.6);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      color: #fff;
+    }
+    .star-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+    }
+    /* Optional late-night lock-screen style clock (inspired by the setup reel) */
+    #night-clock {
+      position: fixed;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #night-clock.hidden { opacity: 0; }
+    #clock-date {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.58);
+      margin-bottom: 2px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+    #clock-time {
+      font-size: clamp(56px, 8vw, 108px);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.52);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.55);
+    }
+    #track-cover {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #e6e8f0, #686e82);
+      flex-shrink: 0;
+    }
+    .track-meta {
+      overflow: hidden;
+    }
+    #track-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #track-artist {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay-root">
+    <canvas id="lyric-canvas"></canvas>
+    <div id="night-clock" class="hidden">
+      <div id="clock-date"></div>
+      <div id="clock-time"></div>
+    </div>
+    <div id="sub-line" class="hidden">
+      <div id="sub-romaji"></div>
+      <div id="sub-translation"></div>
+    </div>
+    <div id="colisten-stars" class="hidden"></div>
+    <canvas id="pet-canvas" width="110" height="110" class="hidden"></canvas>
+    <div id="track-badge" class="hidden">
+      <img id="track-cover" alt="" />
+      <div class="track-meta">
+        <div id="track-title"></div>
+        <div id="track-artist"></div>
+      </div>
+      <div id="badge-eq" class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <script src="palette.js"></script>
+  <script src="backgrounds.js"></script>
+  <script src="edge-light.js"></script>
+  <script src="pet-companion.js"></script>
+  <script src="styles-engine.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>
