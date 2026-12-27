@@ -1,0 +1,48 @@
+{
+  "name": "lyrixs",
+  "productName": "Lyrixs",
+  "version": "1.0.0",
+  "description": "Real-time word-by-word synchronized desktop lyrics overlay, album-art backgrounds, and ambient edge lighting for Spotify on Windows",
+  "author": "Lyrixs",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable",
+    "build:dir": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.lyrixs.app",
+    "productName": "Lyrixs",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/spotify-bridge.ps1"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/lyrixs.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Lyrixs.exe"
+    }
+  }
+}
